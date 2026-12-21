@@ -10,6 +10,9 @@ Mobile-first camera-overlay laser tag game built with React, Vite and Capacitor.
 - PWA manifest and service worker
 - Android debug APK workflow through GitHub Actions
 
+## Bluetooth multiplayer
+The planned mode is offline BLE room play: one host phone advertises a room and other phones join. See [Bluetooth multiplayer design](docs/bluetooth-multiplayer.md). A free, maintained Capacitor/Cordova plugin supporting both BLE peripheral advertising and central connections must be validated before enabling host/join controls. The open-source Capacitor Community BLE plugin is central-only; the documented dual-role Capawesome plugin requires a paid license.
+
 ## Run locally
 `npm install`
 `npm run dev -- --host 0.0.0.0`
