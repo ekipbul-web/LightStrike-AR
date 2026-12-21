@@ -32,9 +32,6 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'LightStrike uses the camera as the live arena background.'" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSBluetoothAlwaysUsageDescription string 'LightStrike uses Bluetooth to create and join nearby multiplayer rooms.'" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSBluetoothPeripheralUsageDescription string 'LightStrike uses Bluetooth to host nearby multiplayer rooms.'" ios/App/App/Info.plist
-        run: |
-          /usr/libexec/PlistBuddy -c "Add :NSBluetoothAlwaysUsageDescription string 'LightStrike uses Bluetooth to create and join nearby multiplayer rooms.'" ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c "Add :NSBluetoothPeripheralUsageDescription string 'LightStrike uses Bluetooth to host nearby multiplayer rooms.'" ios/App/App/Info.plist
       - name: Build iOS simulator app
         run: |
           xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO
