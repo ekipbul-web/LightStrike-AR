@@ -27,7 +27,11 @@ jobs:
         run: |
           npx cap add ios
           npx cap sync ios
-      - name: Add Bluetooth privacy descriptions
+      - name: Add camera and Bluetooth privacy descriptions
+        run: |
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'LightStrike uses the camera as the live arena background.'" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSBluetoothAlwaysUsageDescription string 'LightStrike uses Bluetooth to create and join nearby multiplayer rooms.'" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSBluetoothPeripheralUsageDescription string 'LightStrike uses Bluetooth to host nearby multiplayer rooms.'" ios/App/App/Info.plist
         run: |
           /usr/libexec/PlistBuddy -c "Add :NSBluetoothAlwaysUsageDescription string 'LightStrike uses Bluetooth to create and join nearby multiplayer rooms.'" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSBluetoothPeripheralUsageDescription string 'LightStrike uses Bluetooth to host nearby multiplayer rooms.'" ios/App/App/Info.plist
