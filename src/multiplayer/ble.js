@@ -62,8 +62,11 @@ export async function createBluetoothRoom(onPlayers = () => {}, onEvent = () => 
       onPlayers(joinedPlayers.size + 1);
       onEvent({ type: 'join', deviceId });
     } else if (joinedPlayers.has(deviceId) && message.startsWith('F:')) {
-      const sequence = Number(message.slice(2));
-      if (Number.isSafeInteger(sequence) && sequence >= 0) onEvent({ type: 'fire', deviceId, sequence });
+      const parts = message.split(':');
+      const sequence = Number(parts[1]);
+      const x = Number(parts[2]);
+      const y = Number(parts[3]);
+      if (Number.isSafeInteger(sequence) && Number.isFinite(x) && Number.isFinite(y) && x >= 0 && x <= 100 && y >= 0 && y <= 100) onEvent({ type: 'fire', deviceId, sequence, x, y });
     } else if (message === 'L' && joinedPlayers.delete(deviceId)) {
       onPlayers(joinedPlayers.size + 1);
       onEvent({ type: 'leave', deviceId });
@@ -101,7 +104,7 @@ export async function joinBluetoothRoom(deviceId, onState = () => {}) {
   await BLE.writeCharacteristic({ deviceId, service: LS_SERVICE, characteristic: LS_COMMAND, value: bytes(`J:${roomText.split(':')[1]}`), type: 'withResponse' });
   return {
     room: roomText,
-    sendFire: (sequence) => BLE.writeCharacteristic({ deviceId, service: LS_SERVICE, characteristic: LS_COMMAND, value: bytes(`F:${sequence}`), type: 'withResponse' }),
+    sendFire: (sequence, x, y) => BLE.writeCharacteristic({ deviceId, service: LS_SERVICE, characteristic: LS_COMMAND, value: bytes(`F:${sequence}:${Math.round(x)}:${Math.round(y)}`), type: 'withResponse' }),
     leave: async () => {
       await BLE.writeCharacteristic({ deviceId, service: LS_SERVICE, characteristic: LS_COMMAND, value: bytes('L'), type: 'withResponse' }).catch(() => {});
       await stopBluetooth();
@@ -110,7 +113,7 @@ export async function joinBluetoothRoom(deviceId, onState = () => {}) {
 }
 
 export async function broadcastMatchState(state) {
-  const value = String(state).slice(0, 18);
+  const value = typeof state === 'string' ? state.slice(0, 180) : JSON.stringify(state).slice(0, 180);
   await BLE.setGattCharacteristicValue({ service: LS_SERVICE, characteristic: LS_STATE, value: bytes(value) });
   await BLE.notifyGattCharacteristicChanged({ service: LS_SERVICE, characteristic: LS_STATE, value: bytes(value) });
 }
