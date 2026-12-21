@@ -1,0 +1,45 @@
+name: Apple iOS Build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/ios-build.yml'
+jobs:
+  build-ios-simulator:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Select Xcode
+        run: xcodebuild -version
+      - name: Install dependencies
+        run: npm install
+      - name: Build web app
+        run: npm run build
+      - name: Add and sync iOS
+        run: |
+          npx cap add ios
+          npx cap sync ios
+      - name: Add Bluetooth privacy descriptions
+        run: |
+          /usr/libexec/PlistBuddy -c "Add :NSBluetoothAlwaysUsageDescription string 'LightStrike uses Bluetooth to create and join nearby multiplayer rooms.'" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSBluetoothPeripheralUsageDescription string 'LightStrike uses Bluetooth to host nearby multiplayer rooms.'" ios/App/App/Info.plist
+      - name: Build iOS simulator app
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - name: Package simulator app
+        run: |
+          cd build/Build/Products/Debug-iphonesimulator
+          zip -r "$GITHUB_WORKSPACE/LightStrike-iOS-Simulator.zip" App.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LightStrike-iOS-Simulator
+          path: LightStrike-iOS-Simulator.zip
+          if-no-files-found: error
