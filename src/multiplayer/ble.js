@@ -57,7 +57,7 @@ export async function createBluetoothRoom(onPlayers = () => {}, onEvent = () => 
     if (characteristic !== LS_COMMAND || !discoveredPlayers.has(deviceId)) return;
     const message = str(value);
     if (message.length > 48) return;
-    if (message.startsWith('J:') && message.slice(2) === roomCode) {
+    if (message.startsWith('J:') && message.slice(2) === roomCode && joinedPlayers.size < 4 && !joinedPlayers.has(deviceId)) {
       joinedPlayers.add(deviceId);
       onPlayers(joinedPlayers.size + 1);
       onEvent({ type: 'join', deviceId });
