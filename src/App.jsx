@@ -7,7 +7,9 @@ export default function App(){
  const videoRef=useRef(null),streamRef=useRef(null),timerRef=useRef(null),targetRef=useRef([]);
  const [screen,setScreen]=useState('home'),[camera,setCamera]=useState(false),[cameraError,setCameraError]=useState(''),[targets,setTargets]=useState(initialTargets),[score,setScore]=useState(0),[hits,setHits]=useState(0),[miss,setMiss]=useState(0),[time,setTime]=useState(60),[health,setHealth]=useState(100),[combo,setCombo]=useState(0),[best,setBest]=useState(()=>Number(localStorage.getItem('ls-best')||0)),[level,setLevel]=useState('NORMAL'),[weapon,setWeapon]=useState('PULSE'),[flash,setFlash]=useState(false),[toast,setToast]=useState(''),[shots,setShots]=useState(20);
  const [mpStatus,setMpStatus]=useState('idle'),[mpError,setMpError]=useState(''),[roomCode,setRoomCode]=useState(''),[mpPlayers,setMpPlayers]=useState(1),[nearby,setNearby]=useState([]);
- const [mpMatch,setMpMatch]=useState(null),[mpRole,setMpRole]=useState(''),[mpPlayerIndex,setMpPlayerIndex]=useState(0);\n const mpMatchRef=useRef(null),guestSessionRef=useRef(null),shotSeqRef=useRef(0);\n useEffect(()=>{mpMatchRef.current=mpMatch},[mpMatch]);
+ const [mpMatch,setMpMatch]=useState(null),[mpRole,setMpRole]=useState(''),[mpPlayerIndex,setMpPlayerIndex]=useState(0);
+ const mpMatchRef=useRef(null),guestSessionRef=useRef(null),shotSeqRef=useRef(0);
+ useEffect(()=>{mpMatchRef.current=mpMatch},[mpMatch]);
  useEffect(()=>{targetRef.current=targets},[targets]);
  const stopCamera=useCallback(()=>{streamRef.current?.getTracks().forEach(t=>t.stop());streamRef.current=null;setCamera(false)},[]);
  useEffect(()=>()=>{stopCamera();clearInterval(timerRef.current)},[stopCamera]);
