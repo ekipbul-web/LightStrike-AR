@@ -7,6 +7,7 @@ on:
       - 'src/**'
       - 'public/**'
       - 'package.json'
+      - 'package-lock.json'
       - 'capacitor.config.json'
       - '.github/workflows/ios-build.yml'
 jobs:
@@ -17,10 +18,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Select Xcode
         run: xcodebuild -version
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Build web app
         run: npm run build
       - name: Add and sync iOS
@@ -32,9 +34,13 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'LightStrike uses the camera as the live arena background.'" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSBluetoothAlwaysUsageDescription string 'LightStrike uses Bluetooth to create and join nearby multiplayer rooms.'" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSBluetoothPeripheralUsageDescription string 'LightStrike uses Bluetooth to host nearby multiplayer rooms.'" ios/App/App/Info.plist
+      - name: Verify iOS project
+        run: |
+          test -d ios/App/App.xcodeproj
+          xcodebuild -list -project ios/App/App.xcodeproj
       - name: Build iOS simulator app
         run: |
-          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO
       - name: Package simulator app
         run: |
           cd build/Build/Products/Debug-iphonesimulator
