@@ -90,7 +90,7 @@ export async function createBluetoothRoom(onPlayers = () => {}, onEvent = () => 
     rateWindow.set(deviceId, window);
     if (window.count > 12) return;
 
-    if (message.startsWith('J:') && !joinedPlayers.has(deviceId) && joinedPlayers.size < 4) {
+    if (message.startsWith('J:') && !joinedPlayers.has(deviceId) && joinedPlayers.size < 1) {
       const supplied = message.slice(2);
       if (!/^[a-f0-9]{64}$/.test(supplied)) return;
       const expected = await digest(roomCode, roomNonce);
