@@ -93,7 +93,7 @@ export async function joinBluetoothRoom(deviceId, onState = () => {}) {
   await BLE.discoverServices({ deviceId });
   const room = await BLE.readCharacteristic({ deviceId, service: LS_SERVICE, characteristic: LS_ROOM });
   const roomText = str(room.value);
-  if (!/^R:\\d{6}:1$/.test(roomText)) throw new Error('Bu cihaz etibarlı LightStrike otağı deyil.');
+  if (!/^R:\d{6}:1$/.test(roomText)) throw new Error('Bu cihaz etibarlı LightStrike otağı deyil.');
   await BLE.startCharacteristicNotifications({ deviceId, service: LS_SERVICE, characteristic: LS_STATE });
   listeners.push(await BLE.addListener('characteristicChanged', (event) => {
     if (event.deviceId === deviceId && event.characteristic === LS_STATE) onState(str(event.value));
