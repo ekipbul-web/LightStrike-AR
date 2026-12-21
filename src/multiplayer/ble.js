@@ -113,7 +113,7 @@ export async function joinBluetoothRoom(deviceId, onState = () => {}) {
 }
 
 export async function broadcastMatchState(state) {
-  const value = typeof state === 'string' ? state.slice(0, 180) : JSON.stringify(state).slice(0, 180);
+  const value = typeof state === 'string' ? state.slice(0, 180) : JSON.stringify({p:state.phase==='LIVE'?1:2,r:state.round,t:state.time,d:state.seed,s:state.scores,h:state.health,n:state.hits,m:state.misses}).slice(0, 180);
   await BLE.setGattCharacteristicValue({ service: LS_SERVICE, characteristic: LS_STATE, value: bytes(value) });
   await BLE.notifyGattCharacteristicChanged({ service: LS_SERVICE, characteristic: LS_STATE, value: bytes(value) });
 }
