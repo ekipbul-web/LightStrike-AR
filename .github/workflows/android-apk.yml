@@ -23,6 +23,9 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+      - name: Add camera runtime permission
+        run: |
+          python3 -c 'from pathlib import Path; p=Path("android/app/src/main/AndroidManifest.xml"); s=p.read_text(); i=s.find(">",s.find("<manifest")); assert i>=0; p.write_text(s if "android.permission.CAMERA" in s else s[:i+1]+"\n    <uses-permission android:name=\"android.permission.CAMERA\" />\n    <uses-feature android:name=\"android.hardware.camera\" android:required=\"false\" />"+s[i+1:])'
       - name: Build debug APK
         run: |
           cd android
