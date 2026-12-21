@@ -14,7 +14,7 @@ const randomCode = () => String(Math.floor(100000 + Math.random() * 900000));
 let activeListeners = [];
 let activeDevice = null;
 let hostCode = null;
-let hostPlayers = new Set();
+let hostPlayers = new Set();\n  pendingPlayers = new Set();\nlet pendingPlayers = new Set();
 
 async function clearListeners() {
   await Promise.all(activeListeners.map((h) => h.remove().catch(() => {})));
