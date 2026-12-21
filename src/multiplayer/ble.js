@@ -8,6 +8,7 @@ export const LS_STATE = 'a6e10003-7b5a-4c8d-9f31-2d4e6a8b0001';
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 const bytes = (s) => Array.from(enc.encode(s));
+const sameUuid = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
 const str = (v) => dec.decode(new Uint8Array(v || []));
 let listeners = [];
 let connectedDevice = null;
@@ -79,7 +80,7 @@ export async function createBluetoothRoom(onPlayers = () => {}, onEvent = () => 
     onPlayers(joinedPlayers.size + 1);
   }));
   listeners.push(await BLE.addListener('gattCharacteristicWriteRequest', async ({ deviceId, characteristic, value }) => {
-    if (characteristic !== LS_COMMAND || !discoveredPlayers.has(deviceId)) return;
+    if (!sameUuid(characteristic, LS_COMMAND) || !discoveredPlayers.has(deviceId)) return;
     const message = str(value);
     if (!message || message.length > 96) return;
 
@@ -151,7 +152,7 @@ export async function joinBluetoothRoom(deviceId, pin, onState = () => {}) {
     const proof = await digest(String(pin), match[1]);
     await BLE.startCharacteristicNotifications({ deviceId, service: LS_SERVICE, characteristic: LS_STATE });
     listeners.push(await BLE.addListener('characteristicChanged', (event) => {
-      if (event.deviceId === deviceId && event.characteristic === LS_STATE) onState(str(event.value));
+      if (event.deviceId === deviceId && sameUuid(event.service, LS_SERVICE) && sameUuid(event.characteristic, LS_STATE)) onState(str(event.value));
     }));
     await BLE.writeCharacteristic({ deviceId, service: LS_SERVICE, characteristic: LS_COMMAND, value: bytes(`J:${proof}`), type: 'withResponse' });
     return {
