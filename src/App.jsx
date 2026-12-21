@@ -1,4 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState}from'react';
+import { Camera } from '@capacitor/camera';
 import { createBluetoothRoom, scanBluetoothRooms, joinBluetoothRoom, broadcastMatchState, stopBluetooth } from './multiplayer/ble.js';
 import { makeMatch, targetsFor, applyShot, nextRound } from './multiplayer/combat.js';
 const rand=(a,b)=>Math.random()*(b-a)+a;
@@ -13,7 +14,7 @@ export default function App(){
  useEffect(()=>{targetRef.current=targets},[targets]);
  const stopCamera=useCallback(()=>{streamRef.current?.getTracks().forEach(t=>t.stop());streamRef.current=null;setCamera(false)},[]);
  useEffect(()=>()=>{stopCamera();clearInterval(timerRef.current)},[stopCamera]);
- const startCamera=async()=>{setCameraError('');try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera API unavailable. Open this over HTTPS.');const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});streamRef.current=s;if(videoRef.current){videoRef.current.srcObject=s;await videoRef.current.play()}setCamera(true)}catch(e){setCameraError(e.message||'Camera permission denied.');setToast('CAMERA UNAVAILABLE — TRAINING MODE READY')}};
+ const startCamera=async()=>{setCameraError('');try{const permission=await Camera.requestPermissions();if(permission.camera!=='granted')throw new Error('Camera permission denied. Allow camera access in app settings.');if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera API unavailable. Open this over HTTPS.');const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});streamRef.current=s;if(videoRef.current){videoRef.current.srcObject=s;await videoRef.current.play()}setCamera(true)}catch(e){setCameraError(e.message||'Camera permission denied.');setToast('CAMERA UNAVAILABLE — TRAINING MODE READY')}};
  const begin=async()=>{setScore(0);setHits(0);setMiss(0);setCombo(0);setTime(60);setHealth(100);setShots(20);setTargets(initialTargets());setScreen('game');await startCamera();};
  useEffect(()=>{if(screen!=='game')return;timerRef.current=setInterval(()=>setTime(t=>{if(t<=1){clearInterval(timerRef.current);if(mpRole==='host'&&mpMatchRef.current){const done={...mpMatchRef.current,phase:'DONE',time:0};setMpMatch(done);broadcastMatchState(done).catch(()=>{});}setScreen('result');stopCamera();return 0}if(mpRole==='host'&&mpMatchRef.current?.phase==='LIVE'){const current=mpMatchRef.current;const updated=(t-1>0&&(t-1)%20===0)?{...nextRound(current),time:t-1}:{...current,time:t-1};setMpMatch(updated);broadcastMatchState(updated).catch(()=>{});}return t-1}),1000);return()=>clearInterval(timerRef.current)},[screen,stopCamera]);
  const spawn=()=>({id:Date.now()+Math.random(),x:rand(12,88),y:rand(18,76),size:rand(38,65),hp:1,kind:Math.random()>.78?'elite':'drone'});
